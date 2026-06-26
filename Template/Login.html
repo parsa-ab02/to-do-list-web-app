@@ -1,0 +1,63 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>To do list</title>
+    <link rel="stylesheet" href="{% static 'css/style.css' %}">
+</head>
+<body>
+
+<div class="auth-container">
+    <h1 id="title-text">To do list</h1>
+
+    {% if error %}
+        <div class="error-msg">{{ error }}</div>
+    {% endif %}
+
+    <form method="POST" id="auth-form">
+        {% csrf_token %}
+        <input type="hidden" name="action" id="form-action" value="login">
+
+        <div class="form-group">
+            <label for="username">Username</label>
+            <input type="text" name="username" id="username">
+        </div>
+
+        <div class="form-group">
+            <label for="password">Password</label>
+            <input type="password" name="password" id="password">
+        </div>
+
+        <button type="submit" class="btn-submit" id="submit-btn">Login</button>
+    </form>
+
+    <div class="toggle-link">
+        <p id="toggle-text">Don't have an account? <span onclick="toggleMode()">Sign Up</span></p>
+    </div>
+</div>
+
+<script>
+    function toggleMode() {
+        const actionInput = document.getElementById('form-action');
+        const submitBtn = document.getElementById('submit-btn');
+        const toggleText = document.getElementById('toggle-text');
+        const titleText = document.getElementById('title-text');
+
+        if (actionInput.value === 'login') {
+            actionInput.value = 'signup';
+            submitBtn.innerText = 'Create Account';
+            titleText.innerText = 'Join Planner';
+            toggleText.innerHTML = 'Already have an account? <span onclick="toggleMode()">Log In</span>';
+        } else {
+            actionInput.value = 'login';
+            submitBtn.innerText = 'Login';
+            titleText.innerText = 'Mahya\'s Planner';
+            toggleText.innerHTML = 'Don\'t have an account? <span onclick="toggleMode()">Sign Up</span>';
+        }
+    }
+</script>
+
+</body>
+</html>

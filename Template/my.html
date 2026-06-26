@@ -1,0 +1,215 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>To do list</title>
+
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link rel="stylesheet" href="{% static 'css/my.css' %}">
+</head>
+<body class="p-4 md:p-8">
+
+    <div class="flex justify-center mb-12">
+        <div class="logo-font text-5xl md:text-6xl text-purple-600 cursor-default">
+            To do list
+        </div>
+    </div>
+
+    <div class="max-w-6xl mx-auto space-y-8">
+        <div class="flex flex-col lg:flex-row gap-8 items-start">
+
+            <div class="w-full lg:w-1/3 flex flex-col gap-3">
+                <div class="flex justify-end mb-2">
+                    <button class="btn-save-mini" type="button">
+                        SAVE
+                    </button>
+                </div>
+
+                <div class="bg-white p-6 bordered-block shadow-sm w-full">
+                    <div class="flex justify-center mb-6">
+                        <span class="title-font font-bold text-gray-500 text-[10px] uppercase tracking-[0.3em] bg-gray-50 px-4 py-1 rounded-full border border-gray-200">
+                            MY TO DO CHART
+                        </span>
+                    </div>
+                    <div class="relative h-60">
+                        <canvas id="statusChart"></canvas>
+                    </div>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-5 flex-1 w-full">
+
+                <div class="flex flex-col">
+                    <div class="flex items-center justify-between mb-3 px-2">
+                        <span class="bg-red-200 text-red-800 px-3 py-1 rounded-full text-[10px] font-black tracking-widest flex items-center gap-2">
+                            <span class="w-1.5 h-1.5 bg-red-600 rounded-full"></span>
+                            TO DO
+                        </span>
+                        <span class="text-gray-500 text-xs font-bold">{{ todo_tasks|length }}</span>
+                    </div>
+
+                    <div class="kanban-column bg-red-100/60 p-3 bordered-block">
+                        {% for task in todo_tasks %}
+                            <div class="task-card flex justify-between items-center group">
+                                <div class="flex flex-col flex-grow">
+                                    <span class="font-semibold">{{ task.title }}</span>
+                                    {% if task.description %}
+                                        <span class="text-xs text-gray-500 mt-1">{{ task.description }}</span>
+                                    {% endif %}
+                                </div>
+                                <div class="flex items-center gap-2 ml-2 text-xs">
+                                    <a href="{% url 'update_task_status' task.id 'IN_PROGRESS' %}" class="text-blue-500">→</a>
+                                    <a href="{% url 'delete_task' task.id %}" class="text-red-500">✕</a>
+                                </div>
+                            </div>
+                        {% empty %}
+                            <p class="text-gray-400 text-sm">No tasks yet</p>
+                        {% endfor %}
+                    </div>
+
+                    <form method="POST" action="{% url 'add_task' %}" class="mt-2 space-y-1">
+                        {% csrf_token %}
+                        <input type="hidden" name="status" value="PENDING">
+                        <input type="text" name="title" placeholder="Task title..." class="task-input" required>
+                        <textarea name="description" placeholder="Optional description..." class="task-input h-16"></textarea>
+                        <button type="submit" class="add-btn text-left">+ NEW TASK</button>
+                    </form>
+                </div>
+
+                <div class="flex flex-col">
+                    <div class="flex items-center justify-between mb-3 px-2">
+                        <span class="bg-blue-200 text-blue-800 px-3 py-1 rounded-full text-[10px] font-black tracking-widest flex items-center gap-2">
+                            <span class="w-1.5 h-1.5 bg-blue-500 rounded-full"></span>
+                            PROGRESS
+                        </span>
+                        <span class="text-gray-500 text-xs font-bold">{{ inprogress_tasks|length }}</span>
+                    </div>
+
+                    <div class="kanban-column bg-blue-100/60 p-3 bordered-block">
+                        {% for task in inprogress_tasks %}
+                            <div class="task-card flex justify-between items-center group">
+                                <div class="flex flex-col flex-grow">
+                                    <span class="font-semibold">{{ task.title }}</span>
+                                    {% if task.description %}
+                                        <span class="text-xs text-gray-500 mt-1">{{ task.description }}</span>
+                                    {% endif %}
+                                </div>
+                                <div class="flex items-center gap-2 ml-2 text-xs">
+                                    <a href="{% url 'update_task_status' task.id 'PENDING' %}" class="text-yellow-600">←</a>
+                                    <a href="{% url 'update_task_status' task.id 'DONE' %}" class="text-green-600">→</a>
+                                    <a href="{% url 'delete_task' task.id %}" class="text-red-500">✕</a>
+                                </div>
+                            </div>
+                        {% empty %}
+                            <p class="text-gray-400 text-sm">No tasks in progress</p>
+                        {% endfor %}
+                    </div>
+
+                    <form method="POST" action="{% url 'add_task' %}" class="mt-2 space-y-1">
+                        {% csrf_token %}
+                        <input type="hidden" name="status" value="IN_PROGRESS">
+                        <input type="text" name="title" placeholder="Task title..." class="task-input" required>
+                        <textarea name="description" placeholder="Optional description..." class="task-input h-16"></textarea>
+                        <button type="submit" class="add-btn text-left">+ NEW TASK</button>
+                    </form>
+                </div>
+
+                <!-- DONE -->
+                <div class="flex flex-col">
+                    <div class="flex items-center justify-between mb-3 px-2">
+                        <span class="bg-green-200 text-green-800 px-3 py-1 rounded-full text-[10px] font-black tracking-widest flex items-center gap-2">
+                            <span class="w-1.5 h-1.5 bg-green-600 rounded-full"></span>
+                            DONE
+                        </span>
+                        <span class="text-gray-500 text-xs font-bold">{{ done_tasks|length }}</span>
+                    </div>
+
+                    <div class="kanban-column bg-green-100/60 p-3 bordered-block">
+                        {% for task in done_tasks %}
+                            <div class="task-card flex justify-between items-center group">
+                                <div class="flex flex-col flex-grow">
+                                    <span class="font-semibold">{{ task.title }}</span>
+                                    {% if task.description %}
+                                        <span class="text-xs text-gray-500 mt-1">{{ task.description }}</span>
+                                    {% endif %}
+                                </div>
+                                <div class="flex items-center gap-2 ml-2 text-xs">
+                                    <a href="{% url 'update_task_status' task.id 'IN_PROGRESS' %}" class="text-blue-500">←</a>
+                                    <a href="{% url 'delete_task' task.id %}" class="text-red-500">✕</a>
+                                </div>
+                            </div>
+                        {% empty %}
+                            <p class="text-gray-400 text-sm">No completed tasks</p>
+                        {% endfor %}
+                    </div>
+
+                    <form method="POST" action="{% url 'add_task' %}" class="mt-2 space-y-1">
+                        {% csrf_token %}
+                        <input type="hidden" name="status" value="DONE">
+                        <input type="text" name="title" placeholder="Task title..." class="task-input" required>
+                        <textarea name="description" placeholder="Optional description..." class="task-input h-16"></textarea>
+                        <button type="submit" class="add-btn text-left">+ NEW TASK</button>
+                    </form>
+                </div>
+
+            </div>
+        </div>
+
+        <div class="w-full notes-container p-6 bordered-block shadow-sm">
+            <div class="flex items-center justify-between gap-3 mb-4">
+                <span class="title-font font-bold text-yellow-800 text-[10px] uppercase tracking-[0.3em] bg-yellow-200 px-4 py-1 rounded-full border border-yellow-400">
+                    DAILY NOTES
+                </span>
+
+                <span class="text-xs text-gray-500 font-bold">
+                    {{ user.username }}
+                </span>
+            </div>
+
+            <textarea id="daily-notes" class="notes-area" placeholder="Write your notes here..."></textarea>
+        </div>
+    </div>
+
+    <script>
+    const todoCount = Number('{{ todo_tasks|length }}');
+    const inprogressCount = Number('{{ inprogress_tasks|length }}');
+    const doneCount = Number('{{ done_tasks|length }}');
+
+    const ctx = document.getElementById('statusChart').getContext('2d');
+
+    new Chart(ctx, {
+        type: 'doughnut',
+        data: {
+            labels: ['To Do', 'In Progress', 'Done'],
+            datasets: [{
+                data: [todoCount, inprogressCount, doneCount],
+                backgroundColor: ['#ff6b6b', '#4dabf7', '#51cf66'],
+                borderWidth: 0,
+                hoverOffset: 15
+            }]
+        },
+        options: {
+            cutout: '72%',
+            maintainAspectRatio: false,
+            plugins: {
+                legend: {
+                    position: 'bottom',
+                    labels: {
+                        font: {
+                            size: 12,
+                            family: 'Arial',
+                            weight: 'bold'
+                        },
+                        padding: 25,
+                        usePointStyle: true
+                    }
+                }
+            }
+        }
+    });
+</script>
+</body>
+</html>

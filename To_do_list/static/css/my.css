@@ -1,0 +1,92 @@
+@import url('https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700&family=Pacifico&family=Comfortaa:wght@700&display=swap');
+
+body {
+    font-family: 'Poppins', sans-serif;
+    background-color: #fcfcfc;
+}
+
+.logo-font {
+    font-family: 'Pacifico', cursive;
+}
+
+.title-font {
+    font-family: 'Comfortaa', sans-serif;
+}
+
+.task-card {
+    font-size: 0.8rem;
+    padding: 10px 12px;
+    margin-bottom: 10px;
+    border-radius: 12px;
+    background-color: white;
+    border: 1.5px solid #1a1a1a;
+    box-shadow: 2px 2px 0px rgba(0, 0, 0, 0.05);
+    transition: all 0.2s;
+}
+
+.task-card:hover {
+    transform: translate(-1px, -1px);
+    box-shadow: 4px 4px 0px rgba(0, 0, 0, 0.1);
+    border-color: #000;
+}
+
+.bordered-block {
+    border: 2px solid #1a1a1a;
+    border-radius: 24px;
+}
+
+.kanban-column {
+    min-height: 220px;
+}
+
+.add-btn {
+    font-size: 0.8rem;
+    padding: 8px 0;
+    color: #1a202c;
+    font-weight: 800;
+    transition: all 0.2s;
+    opacity: 0.8;
+    background: transparent;
+    border: none;
+    cursor: pointer;
+}
+
+.add-btn:hover {
+    opacity: 1;
+    transform: translateX(2px);
+}
+
+.notes-container {
+    background-color: #fffef0;
+}
+
+.notes-area {
+    background: transparent;
+    background-image: linear-gradient(#e6e0a4 1px, transparent 1px);
+    background-size: 100% 32px;
+    line-height: 32px;
+    padding: 0 15px;
+    border: none;
+    outline: none;
+    resize: none;
+    width: 100%;
+    min-height: 300px;
+    font-size: 1rem;
+    color: #444;
+}
+
+.task-input {
+    width: 100%;
+    background-color: white;
+    border: 1.5px solid #1a1a1a;
+    border-radius: 10px;
+    padding: 10px 12px;
+    font-size: 0.85rem;
+    outline: none;
+    margin-bottom: 6px;
+}
+
+.task-input:focus {
+    border-color: #7c3aed;
+    box-shadow: 0 0 0 2px rgba(124, 58, 237, 0.08);
+}
