@@ -10,6 +10,7 @@ class Task(models.Model):
 
     title = models.CharField(max_length=255)
     description = models.TextField(blank=True)
+    weight = models.IntegerField()
     status = models.CharField(
         max_length=20,
         choices=Status.choices,

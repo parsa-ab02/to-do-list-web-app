@@ -42,6 +42,7 @@
 
             <div class="grid grid-cols-1 md:grid-cols-3 gap-5 flex-1 w-full">
 
+                <!-- TO DO -->
                 <div class="flex flex-col">
                     <div class="flex items-center justify-between mb-3 px-2">
                         <span class="bg-red-200 text-red-800 px-3 py-1 rounded-full text-[10px] font-black tracking-widest flex items-center gap-2">
@@ -55,7 +56,10 @@
                         {% for task in todo_tasks %}
                             <div class="task-card flex justify-between items-center group">
                                 <div class="flex flex-col flex-grow">
-                                    <span class="font-semibold">{{ task.title }}</span>
+                                    <div class="flex items-center gap-2">
+                                        <span class="font-semibold">{{ task.title }}</span>
+                                        <span class="weight-badge" title="Task weight">⚡{{ task.weight }}</span>
+                                    </div>
                                     {% if task.description %}
                                         <span class="text-xs text-gray-500 mt-1">{{ task.description }}</span>
                                     {% endif %}
@@ -73,12 +77,16 @@
                     <form method="POST" action="{% url 'add_task' %}" class="mt-2 space-y-1">
                         {% csrf_token %}
                         <input type="hidden" name="status" value="PENDING">
-                        <input type="text" name="title" placeholder="Task title..." class="task-input" required>
+                        <div class="flex gap-1">
+                            <input type="text" name="title" placeholder="Task title..." class="task-input flex-grow" required>
+                            <input type="number" name="weight" min="1" max="10" value="1" class="task-input w-16 text-center" title="Task weight (1-10)">
+                        </div>
                         <textarea name="description" placeholder="Optional description..." class="task-input h-16"></textarea>
                         <button type="submit" class="add-btn text-left">+ NEW TASK</button>
                     </form>
                 </div>
 
+                <!-- IN PROGRESS -->
                 <div class="flex flex-col">
                     <div class="flex items-center justify-between mb-3 px-2">
                         <span class="bg-blue-200 text-blue-800 px-3 py-1 rounded-full text-[10px] font-black tracking-widest flex items-center gap-2">
@@ -92,7 +100,10 @@
                         {% for task in inprogress_tasks %}
                             <div class="task-card flex justify-between items-center group">
                                 <div class="flex flex-col flex-grow">
-                                    <span class="font-semibold">{{ task.title }}</span>
+                                    <div class="flex items-center gap-2">
+                                        <span class="font-semibold">{{ task.title }}</span>
+                                        <span class="weight-badge" title="Task weight">⚡{{ task.weight }}</span>
+                                    </div>
                                     {% if task.description %}
                                         <span class="text-xs text-gray-500 mt-1">{{ task.description }}</span>
                                     {% endif %}
@@ -111,7 +122,10 @@
                     <form method="POST" action="{% url 'add_task' %}" class="mt-2 space-y-1">
                         {% csrf_token %}
                         <input type="hidden" name="status" value="IN_PROGRESS">
-                        <input type="text" name="title" placeholder="Task title..." class="task-input" required>
+                        <div class="flex gap-1">
+                            <input type="text" name="title" placeholder="Task title..." class="task-input flex-grow" required>
+                            <input type="number" name="weight" min="1" max="10" value="1" class="task-input w-16 text-center" title="Task weight (1-10)">
+                        </div>
                         <textarea name="description" placeholder="Optional description..." class="task-input h-16"></textarea>
                         <button type="submit" class="add-btn text-left">+ NEW TASK</button>
                     </form>
@@ -131,7 +145,10 @@
                         {% for task in done_tasks %}
                             <div class="task-card flex justify-between items-center group">
                                 <div class="flex flex-col flex-grow">
-                                    <span class="font-semibold">{{ task.title }}</span>
+                                    <div class="flex items-center gap-2">
+                                        <span class="font-semibold">{{ task.title }}</span>
+                                        <span class="weight-badge" title="Task weight">⚡{{ task.weight }}</span>
+                                    </div>
                                     {% if task.description %}
                                         <span class="text-xs text-gray-500 mt-1">{{ task.description }}</span>
                                     {% endif %}
@@ -149,7 +166,10 @@
                     <form method="POST" action="{% url 'add_task' %}" class="mt-2 space-y-1">
                         {% csrf_token %}
                         <input type="hidden" name="status" value="DONE">
-                        <input type="text" name="title" placeholder="Task title..." class="task-input" required>
+                        <div class="flex gap-1">
+                            <input type="text" name="title" placeholder="Task title..." class="task-input flex-grow" required>
+                            <input type="number" name="weight" min="1" max="10" value="1" class="task-input w-16 text-center" title="Task weight (1-10)">
+                        </div>
                         <textarea name="description" placeholder="Optional description..." class="task-input h-16"></textarea>
                         <button type="submit" class="add-btn text-left">+ NEW TASK</button>
                     </form>
@@ -174,9 +194,13 @@
     </div>
 
     <script>
-    const todoCount = Number('{{ todo_tasks|length }}');
-    const inprogressCount = Number('{{ inprogress_tasks|length }}');
-    const doneCount = Number('{{ done_tasks|length }}');
+    const todoWeights = [{% for task in todo_tasks %}{{ task.weight|default:1 }}{% if not forloop.last %}, {% endif %}{% endfor %}];
+    const inprogressWeights = [{% for task in inprogress_tasks %}{{ task.weight|default:1 }}{% if not forloop.last %}, {% endif %}{% endfor %}];
+    const doneWeights = [{% for task in done_tasks %}{{ task.weight|default:1 }}{% if not forloop.last %}, {% endif %}{% endfor %}];
+
+    const todoCount = todoWeights.reduce((a, b) => a + b, 0);
+    const inprogressCount = inprogressWeights.reduce((a, b) => a + b, 0);
+    const doneCount = doneWeights.reduce((a, b) => a + b, 0);
 
     const ctx = document.getElementById('statusChart').getContext('2d');
 
@@ -205,6 +229,21 @@
                         },
                         padding: 25,
                         usePointStyle: true
+                    }
+                },
+                // Added a tooltip so when you hover over the chart, it says "Weight" instead of just a raw number
+                tooltip: {
+                    callbacks: {
+                        label: function(context) {
+                            let label = context.label || '';
+                            if (label) {
+                                label += ': ';
+                            }
+                            if (context.parsed !== null) {
+                                label += context.parsed + ' weight';
+                            }
+                            return label;
+                        }
                     }
                 }
             }
