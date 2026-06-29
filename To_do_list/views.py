@@ -1,11 +1,12 @@
-# To_do_list/views.py
-
 from django.shortcuts import render, redirect, get_object_or_404
 from django.contrib.auth.decorators import login_required
 from django.contrib.auth import authenticate, login
 from .models import Task, ToDoUser
 
 def login_view(request):
+    if request.user.is_authenticated:
+        return redirect("my_page")
+
     if request.method == "POST":
         action = request.POST.get("action", "login")
         username = request.POST.get("username", "").strip()
@@ -52,15 +53,20 @@ def add_task_view(request):
         title = request.POST.get("title", "").strip()
         description = request.POST.get("description", "").strip()
         status = request.POST.get("status", Task.Status.PENDING)
+        
+        try:
+            weight = int(request.POST.get("weight", 1))
+        except (TypeError, ValueError):
+            weight = 1
 
-        if title:
-            task = Task.objects.create(
-                title=title,
-                description=description,
-                status=status,
-            )
-            request.user.add_task(task)
-
+        task = Task.objects.create(
+            title=title,
+            description=description,
+            status=status,
+            weight=weight,
+        )
+        request.user.add_task(task)
+        
     return redirect("my_page")
 
 
@@ -92,4 +98,6 @@ def delete_task_view(request, task_id):
     return redirect("my_page")
 
 def root_redirect_view(request):
+    if request.user.is_authenticated:
+        return redirect("my_page")
     return redirect("login")
